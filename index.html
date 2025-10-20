@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planning de revisions - Semaine du 20 au 26 octobre 2025</title>
+  <style>
+    :root { --bg:#fafafa; --card:#ffffff; --text:#111; --muted:#666; --border:#e5e7eb;
+      --blue50:#eff6ff; --blue900:#1e3a8a; --blue200:#bfdbfe;
+      --red50:#fef2f2; --red900:#7f1d1d; --red200:#fecaca;
+      --green50:#ecfdf5; --green900:#064e3b; --green200:#a7f3d0;
+      --amber50:#fffbeb; --amber900:#78350f; --amber200:#fde68a;
+      --gray100:#f5f5f5; --gray700:#404040; --gray200:#e5e5e5;
+      --zinc50:#fafafa; --zinc200:#e4e4e7; --zinc500:#71717a;
+      --accent:linear-gradient(90deg,#3b82f6,#10b981);
+    }
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Arial,sans-serif}
+    .wrap{max-width:1120px;margin:0 auto;padding:24px}
+    h1{font-size:24px;margin:0 0 6px 0}
+    .muted{color:var(--muted);font-size:13px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:8px 12px;font-size:14px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .btn.primary{background:#000;color:#fff;border-color:#000}
+    .btn.secondary{background:#f2f2f2}
+    .btn:hover{filter:brightness(.98)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .card h2{font-size:18px;margin:0}
+    .card .hd{padding:14px 16px;border-bottom:1px solid var(--border)}
+    .card .bd{padding:14px 16px}
+    .progress{width:100%;height:10px;border-radius:999px;background:#eee;overflow:hidden}
+    .progress>div{height:100%;background:var(--accent);width:0%;transition:width .2s ease}
+    .grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .tag{border-radius:999px;padding:6px 10px;font-size:12px;border:1px solid transparent}
+    .sciences{background:var(--blue50);color:var(--blue900);border-color:var(--blue200)}
+    .histoire{background:var(--red50);color:var(--red900);border-color:var(--red200)}
+    .langues{background:var(--green50);color:var(--green900);border-color:var(--green200)}
+    .calme{background:var(--amber50);color:var(--amber900);border-color:var(--amber200)}
+    .pause{background:var(--gray100);color:var(--gray700);border-color:var(--gray200)}
+    .absence{background:var(--zinc50);color:var(--zinc500);border-color:var(--zinc200);font-style:italic}
+    table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+    thead th{position:sticky;top:0;background:#fff;z-index:5;border-bottom:1px solid var(--border);text-align:left;padding:12px}
+    tbody td{border-bottom:1px solid var(--border);padding:8px;vertical-align:top}
+    tbody td .slot{border-radius:14px;border:1px solid var(--border);min-height:104px;padding:12px;display:flex;gap:8px;flex-direction:column;justify-content:space-between}
+    .rowspace{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+    .small{font-size:12px;opacity:.7}
+    textarea{width:100%;min-height:120px;border:1px solid var(--border);border-radius:12px;padding:10px;font-size:14px}
+    input[type='number']{width:64px;border:1px solid var(--border);border-radius:8px;padding:4px 6px;font-size:12px}
+    .nowrap{white-space:nowrap}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row" style="justify-content: space-between;">
+      <div>
+        <h1>Planning de revisions - Semaine du 20 au 26 octobre 2025</h1>
+        <div class="muted">Fuseau: Europe/Paris - Acces multi-appareils - Donnees locales (export/import) - Minuteurs + Notifications</div>
+      </div>
+      <div class="row">
+        <button class="btn" id="resetBtn">Recycle - Reinitialiser</button>
+        <button class="btn" id="exportBtn">Telecharger JSON</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" />
+        <button class="btn" id="importBtn">Importer JSON</button>
+        <button class="btn" id="icalBtn">Exporter iCal</button>
+        <button class="btn primary" id="reminderBtn">Activer les rappels</button>
+        <button class="btn" id="testSoundBtn">Tester la sonnerie</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="hd"><h2>Progression</h2></div>
+      <div class="bd">
+        <div class="row" style="justify-content: space-between; margin-bottom:8px;">
+          <div class="small"><span id="doneCount">0</span> / <span id="totalCount">0</span> blocs termines</div>
+          <div class="small"><span id="pctCount">0</span>%</div>
+        </div>
+        <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="hd"><h2>Objectifs de la semaine</h2></div>
+      <div class="bd">
+        <textarea id="goals" placeholder="Exemples:
+- Maitriser SVT + Physique
+- Finaliser presentation Espagnol
+- Etre a 100% des cases cochees"></textarea>
+        <div class="row" style="justify-content: flex-end; margin-top:8px;">
+          <button class="btn primary" id="saveGoals">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid5" style="margin-top:16px;">
+      <div class="tag sciences">Sciences</div>
+      <div class="tag histoire">Histoire / SES</div>
+      <div class="tag langues">Langues</div>
+      <div class="tag calme">Copie / Relecture</div>
+      <div class="tag pause">Pause</div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="bd" style="overflow:auto;">
+        <table id="table"></table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="hd"><h2>Utilisation</h2></div>
+      <div class="bd small">
+        <p>- Hebergez ce fichier (Netlify, Vercel, GitHub Pages) pour y acceder partout. Les cases cochees, minuteurs et objectifs sont stockes localement (localStorage).</p>
+        <p>- Pour synchroniser entre appareils: Exporter JSON puis Importer JSON sur l'autre.</p>
+        <p>- Activer les rappels cree une notification 5 minutes avant chaque creneau (l'onglet doit rester ouvert).</p>
+      </div>
+    </div>
+
+    <div class="small" style="text-align:center; opacity:.6; margin-top:16px;">
+      © <span id="year"></span> - Plan d'etude personnel. Version locale.
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_TITLE = "Planning de revisions - Semaine du 20 au 26 octobre 2025";
+    document.title = DEFAULT_TITLE;
+
+    const STORAGE_PREFIX = "studyPlanner_2025_10_20_26";
+    const STORAGE_CHECKED = STORAGE_PREFIX + "_checked";
+    const STORAGE_GOALS = STORAGE_PREFIX + "_goals";
+    const STORAGE_TIMERS = STORAGE_PREFIX + "_timers";
+    const STORAGE_REMINDERS = STORAGE_PREFIX + "_reminders";
+
+    const SLOTS = [
+      { key: "10_11", start: "10:00", end: "11:00" },
+      { key: "11_1110", start: "11:00", end: "11:10" },
+      { key: "1110_12", start: "11:10", end: "12:00" },
+      { key: "13_15", start: "13:00", end: "15:00" },
+      { key: "15_1510", start: "15:00", end: "15:10" },
+      { key: "1510_18", start: "15:10", end: "18:00" }
+    ];
+
+    function minutesBetween(a,b){ const [ah,am]=a.split(":").map(Number); const [bh,bm]=b.split(":").map(Number); return (bh*60+bm)-(ah*60+am); }
+    const SLOT_MINUTES = Object.fromEntries(SLOTS.map(s => [s.key, minutesBetween(s.start, s.end)]));
+    function toDateLocalISO(iso,time){ const [Y,M,D]=iso.split("-").map(Number); const [h,m]=time.split(":").map(Number); return new Date(Y,M-1,D,h,m,0,0); }
+
+    const RAW_PLAN = [
+      { iso:"2025-10-20", label:"Mardi 20", items:{
+        "10_11":{ title:"Absence", theme:"absence" },
+        "11_1110":{ title:"-", theme:"absence" },
+        "1110_12":{ title:"-", theme:"absence" },
+        "13_15":{ title:"-", theme:"absence" },
+        "15_1510":{ title:"-", theme:"absence" },
+        "1510_18":{ title:"-", theme:"absence" }
+      }},
+      { iso:"2025-10-21", label:"Mercredi 21", items:{
+        "10_11":{ title:"Revisions SVT", theme:"sciences" },
+        "11_1110":{ title:"Pause", theme:"pause" },
+        "1110_12":{ title:"Revisions SVT", theme:"sciences" },
+        "13_15":{ title:"Exercices Physique-Chimie", theme:"sciences" },
+        "15_1510":{ title:"Pause", theme:"pause" },
+        "1510_18":{ title:"Revisions Physique-Chimie", theme:"sciences" }
+      }},
+      { iso:"2025-10-22", label:"Jeudi 22", items:{
+        "10_11":{ title:"Evaluation SES", theme:"histoire" },
+        "11_1110":{ title:"Pause", theme:"pause" },
+        "1110_12":{ title:"Exercices SES", theme:"histoire" },
+        "13_15":{ title:"Revisions Histoire-Geographie", theme:"histoire" },
+        "15_1510":{ title:"Pause", theme:"pause" },
+        "1510_18":{ title:"Evaluation Histoire", theme:"histoire" }
+      }},
+      { iso:"2025-10-23", label:"Vendredi 23", items:{
+        "10_11":{ title:"Evaluation Mathematiques (2h)", theme:"sciences" },
+        "11_1110":{ title:"Pause", theme:"pause" },
+        "1110_12":{ title:"Evaluation Mathematiques (1h)", theme:"sciences" },
+        "13_15":{ title:"Absence apres-midi", theme:"absence" },
+        "15_1510":{ title:"-", theme:"absence" },
+        "1510_18":{ title:"-", theme:"absence" }
+      }},
+      { iso:"2025-10-24", label:"Samedi 24", items:{
+        "10_11":{ title:"Revisions Anglais", theme:"langues" },
+        "11_1110":{ title:"Pause", theme:"pause" },
+        "1110_12":{ title:"Revisions Euro Anglais", theme:"langues" },
+        "13_15":{ title:"Presentation Espagnol (1h30)", theme:"langues" },
+        "15_1510":{ title:"Pause", theme:"pause" },
+        "1510_18":{ title:"Presentation Espagnol (1h) + Copie TE Euro (30min)", theme:"langues" }
+      }},
+      { iso:"2025-10-25", label:"Dimanche 25", items:{
+        "10_11":{ title:"Recopier TE Histoire (1h30)", theme:"histoire" },
+        "11_1110":{ title:"Pause", theme:"pause" },
+        "1110_12":{ title:"Recopier TE Histoire (1h30)", theme:"histoire" },
+        "13_15":{ title:"Rev. Histoire-Geographie et Anglais (2h)", theme:"histoire" },
+        "15_1510":{ title:"Pause", theme:"pause" },
+        "1510_18":{ title:"Revisions Histoire (2h)", theme:"histoire" }
+      }},
+      { iso:"2025-10-26", label:"Lundi 26", items:{
+        "10_11":{ title:"Copie TE H-G/Anglais (30m) + Ex. Francais (45m)", theme:"calme" },
+        "11_1110":{ title:"Pause", theme:"pause" },
+        "1110_12":{ title:"Revisions Anglais (1h)", theme:"langues" },
+        "13_15":{ title:"Rev. Phys-Chimie (1h) + Relecture (1h)", theme:"sciences" },
+        "15_1510":{ title:"Pause", theme:"pause" },
+        "1510_18":{ title:"Revisions Euro Anglais (1h30)", theme:"langues" }
+      }}
+    ];
+
+    // State
+    const checked = loadJSON(STORAGE_CHECKED, {});
+    const timers = loadJSON(STORAGE_TIMERS, {});
+    const yearEl = document.getElementById("year");
+    yearEl.textContent = String(new Date().getFullYear());
+
+    // Build table
+    const table = document.getElementById("table");
+    renderTable();
+
+    // Goals
+    const goalsEl = document.getElementById("goals");
+    goalsEl.value = loadJSON(STORAGE_GOALS, "");
+    document.getElementById("saveGoals").addEventListener("click", () => {
+      saveJSON(STORAGE_GOALS, goalsEl.value || "");
+      alert("Objectifs enregistres.");
+    });
+
+    // Buttons
+    document.getElementById("exportBtn").addEventListener("click", exportJSON);
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", onImportFile);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("icalBtn").addEventListener("click", exportICS);
+    document.getElementById("reminderBtn").addEventListener("click", enableReminders);
+    document.getElementById("testSoundBtn").addEventListener("click", () => { try { playChime(); } catch(e){} });
+
+    // Progress initial
+    updateProgress();
+
+    // Timers tick using real elapsed time (works in background)
+    let lastTick = Date.now();
+    setInterval(() => {
+      const now = Date.now();
+      const elapsed = now - lastTick;
+      lastTick = now;
+      let mutated = false;
+      for (const iso in timers){
+        const slots = timers[iso] || {};
+        for (const slotKey in slots){
+          const t = slots[slotKey];
+          if (t && t.running){
+            const newMs = Math.max(0, t.remainingMs - Math.max(0, elapsed));
+            if (newMs !== t.remainingMs){
+              slots[slotKey] = { ...t, remainingMs: newMs };
+              mutated = true;
+              if (t.remainingMs > 0 && newMs === 0){
+                try { if ("Notification" in window && Notification.permission === "granted"){ new Notification("Minuteur termine", { body: iso + " - " + slotKey }); } } catch(e){}
+                try { if (navigator.vibrate) navigator.vibrate(200); } catch(e){}
+                try { playChime(); } catch(e){}
+              }
+            }
+          }
+        }
+      }
+      if (mutated) persistTimers();
+      updateBadge();
+    }, 1000);
+
+    document.addEventListener("visibilitychange", () => { lastTick = Date.now(); });
+
+    function updateBadge(){
+      const best = nextRunningTimerInfo();
+      if (best){
+        const mm = String(Math.floor(best.remainingMs/1000/60)).padStart(2,"0");
+        const ss = String(Math.floor(best.remainingMs/1000)%60).padStart(2,"0");
+        document.title = "Timer " + mm + ":" + ss + " - " + best.iso;
+      } else {
+        document.title = DEFAULT_TITLE;
+      }
+    }
+
+    function nextRunningTimerInfo(){
+      let best = null;
+      for (const iso in timers){
+        const slots = timers[iso] || {};
+        for (const slotKey in slots){
+          const t = slots[slotKey];
+          if (t && t.running){
+            if (!best || t.remainingMs < best.remainingMs){
+              best = { iso, slotKey, remainingMs: t.remainingMs };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    function renderTable(){
+      const thead = document.createElement("thead");
+      const trh = document.createElement("tr");
+      const th0 = document.createElement("th");
+      th0.textContent = "Jour";
+      trh.appendChild(th0);
+      for (const s of SLOTS){
+        const th = document.createElement("th");
+        th.textContent = s.start + " - " + s.end;
+        trh.appendChild(th);
+      }
+      thead.appendChild(trh);
+
+      const tbody = document.createElement("tbody");
+
+      for (const day of RAW_PLAN){
+        const tr = document.createElement("tr");
+        const tdl = document.createElement("td");
+        tdl.textContent = day.label;
+        tdl.style.position = "sticky"; tdl.style.left = "0"; tdl.style.background = "#fff"; tdl.style.fontWeight = "600";
+        tdl.style.borderBottom = "1px solid var(--border)"; tdl.style.padding = "8px";
+        tr.appendChild(tdl);
+        for (const slot of SLOTS){
+          const td = document.createElement("td");
+          td.style.padding = "8px"; td.style.borderBottom = "1px solid var(--border)";
+          const item = day.items[slot.key];
+          if (item){
+            const box = document.createElement("div");
+            box.className = "slot " + (item.theme || "calme");
+            const title = document.createElement("div");
+            title.textContent = item.title;
+            title.style.fontWeight = "600";
+            title.style.lineHeight = "1.2";
+            box.appendChild(title);
+            const bottom = document.createElement("div");
+            bottom.className = "rowspace";
+            const time = document.createElement("span");
+            time.className = "small";
+            time.textContent = slot.start + " - " + slot.end;
+            bottom.appendChild(time);
+
+            const actionable = item.theme !== "pause" && item.theme !== "absence";
+            if (actionable){
+              const label = document.createElement("label");
+              label.className = "small nowrap";
+              const cb = document.createElement("input");
+              cb.type = "checkbox";
+              cb.checked = !!(checked[day.iso] && checked[day.iso][slot.key]);
+              cb.addEventListener("change", () => {
+                if (!checked[day.iso]) checked[day.iso] = {};
+                checked[day.iso][slot.key] = cb.checked;
+                persistChecked();
+                updateProgress();
+              });
+              label.appendChild(cb);
+              label.appendChild(document.createTextNode(" Fait"));
+              bottom.appendChild(label);
+            }
+            box.appendChild(bottom);
+
+            if (actionable){
+              const ctrl = document.createElement("div");
+              ctrl.className = "row";
+              const display = document.createElement("span");
+              display.className = "small nowrap";
+              display.textContent = "00:00";
+              const btnStart = document.createElement("button");
+              btnStart.className = "btn"; btnStart.textContent = "Demarrer";
+              const btnPause = document.createElement("button");
+              btnPause.className = "btn"; btnPause.textContent = "Pause";
+              const btnReset = document.createElement("button");
+              btnReset.className = "btn"; btnReset.textContent = "Reset";
+              const minInput = document.createElement("input");
+              minInput.type = "number"; minInput.min = "1"; minInput.max = "600";
+              minInput.value = String(SLOT_MINUTES[slot.key] || 60);
+              minInput.title = "Duree (minutes)";
+
+              function ensureTimer(){
+                if (!timers[day.iso]) timers[day.iso] = {};
+                if (!timers[day.iso][slot.key]){
+                  const defMs = (SLOT_MINUTES[slot.key] || 60) * 60 * 1000;
+                  timers[day.iso][slot.key] = { remainingMs: defMs, defaultMs: defMs, running: false };
+                  persistTimers();
+                }
+              }
+              function getTimer(){ ensureTimer(); return timers[day.iso][slot.key]; }
+              function refreshDisplay(){
+                const t = getTimer();
+                const total = Math.max(0, Math.floor(t.remainingMs/1000));
+                const mm = String(Math.floor(total/60)).padStart(2,"0");
+                const ss = String(total%60).padStart(2,"0");
+                display.textContent = "Timer " + mm + ":" + ss;
+              }
+              btnStart.addEventListener("click", () => {
+                ensureTimer();
+                timers[day.iso][slot.key].running = true;
+                persistTimers(); refreshDisplay(); updateBadge();
+              });
+              btnPause.addEventListener("click", () => {
+                ensureTimer();
+                timers[day.iso][slot.key].running = false;
+                persistTimers(); refreshDisplay(); updateBadge();
+              });
+              btnReset.addEventListener("click", () => {
+                ensureTimer();
+                const t = timers[day.iso][slot.key];
+                t.remainingMs = t.defaultMs; t.running = false;
+                persistTimers(); refreshDisplay(); updateBadge();
+              });
+              minInput.addEventListener("blur", () => {
+                const v = parseInt(minInput.value || "0", 10);
+                if (Number.isFinite(v) && v > 0){
+                  ensureTimer();
+                  const t = timers[day.iso][slot.key];
+                  t.defaultMs = v * 60 * 1000;
+                  t.remainingMs = t.defaultMs;
+                  persistTimers(); refreshDisplay(); updateBadge();
+                }
+              });
+
+              ctrl.appendChild(display);
+              ctrl.appendChild(btnStart);
+              ctrl.appendChild(btnPause);
+              ctrl.appendChild(btnReset);
+              ctrl.appendChild(minInput);
+              box.appendChild(ctrl);
+              refreshDisplay();
+            }
+
+            td.appendChild(box);
+          } else {
+            const dash = document.createElement("div");
+            dash.textContent = "-";
+            dash.style.color = "#999";
+            dash.style.fontStyle = "italic";
+            td.appendChild(dash);
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      table.innerHTML = "";
+      table.appendChild(thead);
+      table.appendChild(tbody);
+    }
+
+    function updateProgress(){
+      let total = 0, done = 0;
+      for (const day of RAW_PLAN){
+        for (const key in day.items){
+          const it = day.items[key];
+          if (it.theme === "pause" || it.theme === "absence") continue;
+          total += 1;
+          if (checked[day.iso] && checked[day.iso][key]) done += 1;
+        }
+      }
+      const pct = total ? Math.round(done/total*100) : 0;
+      document.getElementById("doneCount").textContent = String(done);
+      document.getElementById("totalCount").textContent = String(total);
+      document.getElementById("pctCount").textContent = String(pct);
+      document.getElementById("progressBar").style.width = pct + "%";
+    }
+
+    function persistChecked(){ saveJSON(STORAGE_CHECKED, checked); }
+    function persistTimers(){ saveJSON(STORAGE_TIMERS, timers); }
+
+    function exportJSON(){
+      const payload = { checked, goals: (document.getElementById("goals").value || ""), timers };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "planning_2025_10_20_26.json"; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function onImportFile(ev){
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (data.checked) Object.assign(checked, data.checked);
+          if (typeof data.goals === "string") document.getElementById("goals").value = data.goals;
+          if (data.timers) Object.assign(timers, data.timers);
+          persistChecked(); persistTimers();
+          renderTable(); updateProgress(); updateBadge();
+          alert("Import effectue.");
+        } catch(e){
+          alert("Import invalide.");
+        }
+      };
+      reader.readAsText(f);
+      ev.target.value = "";
+    }
+
+    function exportICS(){
+      const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//StudyPlanner//FR//"];
+      function dt(d){ return d.toISOString().replace(/[-:]/g,"").split(".")[0] + "Z"; }
+      for (const day of RAW_PLAN){
+        for (const slot of SLOTS){
+          const item = day.items[slot.key];
+          if (!item) continue;
+          if (item.theme === "pause" || item.theme === "absence") continue;
+          const start = toDateLocalISO(day.iso, slot.start);
+          const end = toDateLocalISO(day.iso, slot.end);
+          const uid = day.iso + "-" + slot.key + "-" + Math.random().toString(36).slice(2) + "@studyplanner";
+          lines.push("BEGIN:VEVENT");
+          lines.push("UID:" + uid);
+          lines.push("DTSTAMP:" + dt(new Date()));
+          lines.push("DTSTART:" + dt(start));
+          lines.push("DTEND:" + dt(end));
+          lines.push("SUMMARY:" + item.title);
+          lines.push("DESCRIPTION:" + item.title + " - " + day.label);
+          lines.push("END:VEVENT");
+        }
+      }
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\n")], { type:"text/calendar" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "planning_2025_10_20_26.ics"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const reminderTimers = [];
+    async function enableReminders(){
+      if (!("Notification" in window)){ alert("Notifications non supportees."); return; }
+      let perm = Notification.permission;
+      if (perm !== "granted") perm = await Notification.requestPermission();
+      if (perm !== "granted"){ alert("Permission refusee."); return; }
+      while (reminderTimers.length) clearTimeout(reminderTimers.pop());
+      const now = new Date();
+      for (const day of RAW_PLAN){
+        for (const slot of SLOTS){
+          const item = day.items[slot.key];
+          if (!item || item.theme === "pause" || item.theme === "absence") continue;
+          const start = toDateLocalISO(day.iso, slot.start);
+          const notifyAt = new Date(start.getTime() - 5*60*1000);
+          const delay = notifyAt.getTime() - now.getTime();
+          if (delay > 0 && delay < 14*24*60*60*1000){
+            const id = setTimeout(() => {
+              try { new Notification("Rappel revision", { body: item.title + " - " + day.label + " a " + slot.start }); } catch(e){}
+            }, delay);
+            reminderTimers.push(id);
+          }
+        }
+      }
+      try { localStorage.setItem(STORAGE_REMINDERS, JSON.stringify(true)); } catch(e){}
+      alert("Rappels programmes. L'onglet doit rester ouvert.");
+    }
+
+    function playChime(){
+      try {
+        const audio = new Audio("data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABYAAABkYXRhAAAAAACA//8AAP//AAD//4AA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA");
+        audio.play().catch(()=>{
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "sine"; o.frequency.value = 880;
+            o.connect(g); g.connect(ctx.destination);
+            g.gain.setValueAtTime(0.001, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+            o.start(); o.stop(ctx.currentTime + 0.36);
+          } catch(e){}
+        });
+      } catch(e) {}
+    }
+
+    function loadJSON(key, fallback){ try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch(e){ return fallback; } }
+    function saveJSON(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch(e) {} }
+
+    function resetAll(){
+      if (!confirm("Reinitialiser cases cochees, objectifs et minuteurs ?")) return;
+      try { localStorage.removeItem(STORAGE_CHECKED); } catch(e){}
+      try { localStorage.removeItem(STORAGE_TIMERS); } catch(e){}
+      try { localStorage.removeItem(STORAGE_GOALS); } catch(e){}
+      location.reload();
+    }
+
+    (function runTests(){
+      RAW_PLAN.forEach(d => console.assert(Object.keys(d.items).length === 6, "Jour doit avoir 6 creneaux: " + d.label));
+      const cnt = RAW_PLAN.reduce((acc,d)=> acc + Object.values(d.items).filter(x => x.theme!=="pause" && x.theme!=="absence").length, 0);
+      console.assert(cnt > 0, "Il doit y avoir au moins un creneau actionnable");
+      console.assert(minutesBetween("10:00","11:00") === 60, "minutesBetween 60");
+      console.assert(minutesBetween("11:00","11:10") === 10, "minutesBetween 10");
+      SLOTS.forEach(s => console.assert(SLOT_MINUTES[s.key] === minutesBetween(s.start,s.end), "Slot minutes mismatch: " + s.key));
+    })();
+  </script>
+</body>
+</html>
